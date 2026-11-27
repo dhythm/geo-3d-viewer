@@ -6,6 +6,7 @@
   const status = byId('status');
   const marker = byId('marker');
   const retry = byId('retry');
+  const snow = byId('snow'), snowline = byId('snowline');
   const zoom = 12, tiles = 4, pixels = 256, size = tiles * pixels, resolution = 192;
   const latitude = 35.3606 * Math.PI / 180;
   const summitX = (138.7274 + 180) / 360 * 2 ** zoom;
@@ -17,6 +18,7 @@
   let yaw = -0.38, pitch = 0.47, magnification = 1, summitHeight = 0;
   let indexCount = 0, textureReady = false, previousTime = 0, activeLoad;
   let gl, program, matrixLocation, heightLocation, texture;
+  let snowLocation, snowlineLocation;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
   function report(text, failed = false) {
@@ -34,19 +36,36 @@
       attribute vec2 gradient;
       uniform mat4 view;
       uniform float factor;
+      uniform float metersPerUnit;
+      varying mediump float elevation;
+      varying mediump vec3 terrainNormal;
       varying vec2 uv;
       varying float light;
       void main() {
         vec3 normal = normalize(vec3(-gradient.x * factor, 1., -gradient.y * factor));
+        elevation = position.y * metersPerUnit;
+        terrainNormal = vec3(-gradient.x, 1., -gradient.y);
         light = .73 + .36 * max(dot(normal, normalize(vec3(-.55, .8, -.35))), 0.);
         uv = (position.xz + 1.) * .5;
         gl_Position = view * vec4(position.x, position.y * factor, position.z, 1.);
       }`], [gl.FRAGMENT_SHADER, `
       precision mediump float;
       uniform sampler2D surface;
+      uniform bool snowEnabled;
+      uniform float snowline;
+      varying mediump float elevation;
+      varying mediump vec3 terrainNormal;
       varying vec2 uv;
       varying float light;
-      void main() { gl_FragColor = vec4(texture2D(surface, uv).rgb * light, 1.); }`]];
+      void main() {
+        vec3 color = texture2D(surface, uv).rgb;
+        if (snowEnabled) {
+          float altitudeMask = smoothstep(snowline, snowline + 400., elevation);
+          float slopeMask = smoothstep(.55, .93, normalize(terrainNormal).y);
+          color = mix(color, vec3(.90, .94, .98), .92 * altitudeMask * slopeMask);
+        }
+        gl_FragColor = vec4(color * light, 1.);
+      }`]];
     for (const [type, source] of shaders) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
@@ -59,6 +78,9 @@
     gl.useProgram(program);
     matrixLocation = gl.getUniformLocation(program, 'view');
     heightLocation = gl.getUniformLocation(program, 'factor');
+    gl.uniform1f(gl.getUniformLocation(program, 'metersPerUnit'), meters / 2);
+    snowLocation = gl.getUniformLocation(program, 'snowEnabled');
+    snowlineLocation = gl.getUniformLocation(program, 'snowline');
     texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -188,6 +210,8 @@
       const factor = Number(byId('height').value);
       gl.uniformMatrix4fv(matrixLocation, false, matrix);
       gl.uniform1f(heightLocation, factor);
+      gl.uniform1i(snowLocation, snow.checked ? 1 : 0);
+      gl.uniform1f(snowlineLocation, snowline.valueAsNumber);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
       const east = summitU*2-1, south = summitV*2-1;
@@ -239,6 +263,8 @@
     event.preventDefault();
   };
   byId('height').oninput = event => { byId('factor').value = `${Number(event.target.value).toFixed(1)}×`; };
+  snow.onchange = () => { snowline.disabled = !snow.checked; };
+  snowline.oninput = () => { byId('snowlineValue').value = `${snowline.valueAsNumber.toLocaleString('ja-JP')} m`; };
   try {
     initGL();
     const reload = () => load(document.querySelector('input[name=layer]:checked').value);

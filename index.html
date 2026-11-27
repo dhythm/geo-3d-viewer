@@ -26,6 +26,8 @@
       <aside class="panel"><div class="bar"><strong>表示設定</strong><span class="mono">CONTROLS</span></div><div class="settings">
         <fieldset><legend>テクスチャ</legend><div class="choices"><label><input type="radio" name="layer" value="seamlessphoto" checked>空中写真</label><label><input type="radio" name="layer" value="std">標準地図</label></div></fieldset>
         <div class="control"><label for="height">高さ強調</label><output for="height" id="factor">1.2×</output><input id="height" type="range" min="0.5" max="2.5" step="0.1" value="1.2"><div class="limits mono"><span>0.5×</span><span>2.5×</span></div></div>
+        <label class="switch">雪化粧<input id="snow" type="checkbox" checked></label>
+        <div class="control"><label for="snowline">雪線</label><output for="snowline" id="snowlineValue">2,400 m</output><input id="snowline" type="range" min="1500" max="3500" step="50" value="2400"><div class="limits mono"><span>1,500 m</span><span>3,500 m</span></div></div>
         <label class="switch">自動回転<input id="spin" type="checkbox"></label>
         <div class="guide"><div class="mono">OPERATION GUIDE</div><h2>操作ガイド</h2><dl><dt>ドラッグ</dt><dd>地形を回転</dd><dt>ホイール / ピンチ</dt><dd>拡大・縮小</dd></dl></div>
       </div></aside>
