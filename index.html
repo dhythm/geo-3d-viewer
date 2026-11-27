@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a17">
+  <title>富士山｜地形観測室</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m2 24 9-15 4 6 5-11 10 20Z"/><path d="m7 24 5-8 4 6 5-11 6 13"/></g></svg>地形観測室</div><span class="mono">TERRAIN ATLAS <b>/</b> JP</span></header>
+  <main>
+    <div class="eyebrow"><i></i> FIELD STUDY <b>/</b> VOL. 01</div>
+    <h1>富士山 <small>Mount Fuji</small></h1>
+    <p class="intro">実在の標高データを使うプロトタイプ。空撮と地図を切り替えて、火口から裾野までを立体で観察できます。</p>
+    <div class="workspace">
+      <section class="panel viewer" aria-label="地形ビューポート">
+        <div class="bar"><strong><i></i> 地形ビュー</strong><span class="mono">3D VIEWPORT</span></div>
+        <div class="stage" id="stage"><canvas id="terrain" tabindex="0" aria-label="富士山の3D地形。矢印キーで回転、プラスとマイナスでズーム"></canvas>
+          <div class="coordinates mono">35.3606° N<br>138.7274° E</div><div class="marker" id="marker" hidden>富士山 <b>3,776m</b></div>
+          <div class="status" id="status" role="status"><span id="message">タイルを準備中…</span> <button id="retry" hidden>再読み込み</button></div>
+        </div>
+        <div class="view-foot mono"><span>MT. FUJI <b>/</b> JAPAN</span><span>ZOOM 12 · 4 × 4 TILES</span></div>
+      </section>
+      <aside class="panel"><div class="bar"><strong>表示設定</strong><span class="mono">CONTROLS</span></div><div class="settings">
+        <fieldset><legend>テクスチャ</legend><div class="choices"><label><input type="radio" name="layer" value="seamlessphoto" checked>空中写真</label><label><input type="radio" name="layer" value="std">標準地図</label></div></fieldset>
+        <div class="control"><label for="height">高さ強調</label><output for="height" id="factor">1.2×</output><input id="height" type="range" min="0.5" max="2.5" step="0.1" value="1.2"><div class="limits mono"><span>0.5×</span><span>2.5×</span></div></div>
+        <label class="switch">自動回転<input id="spin" type="checkbox"></label>
+        <div class="guide"><div class="mono">OPERATION GUIDE</div><h2>操作ガイド</h2><dl><dt>ドラッグ</dt><dd>地形を回転</dd><dt>ホイール / ピンチ</dt><dd>拡大・縮小</dd></dl></div>
+      </div></aside>
+    </div>
+    <footer><a href="https://maps.gsi.go.jp/development/ichiran.html">出典：地理院タイル（国土地理院）</a><span class="mono">GEOSPATIAL FIELD NOTES　/　001</span></footer>
+  </main>
+</body>
+</html>
